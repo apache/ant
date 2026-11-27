@@ -237,6 +237,8 @@
       <filename name="${optional.package}/junitlauncher/**/JUnitLauncherTaskTest.java"/>
       <filename name="${optional.package}/junitlauncher/OutputDirLocationTest.java"/>
       <filename name="org/example/junitlauncher/jupiter/**/*"/>
+      <!-- see jupiter.tests -->
+      <filename name="${ant.package}/util/UnicodeUtilTest.*"/>
     </or>
   </selector>
 
@@ -1929,6 +1931,7 @@ ${antunit.reports}
 
   <target name="jupiter-tests" depends="compile-tests,test-init"
           if="junit.engine.jupiter.present"
+          xmlns:if="ant:if" if:set="junitlauncher.present"
           description="--> runs the JUnit 5 tests">
     <!-- A report whose test class is gone would still be picked up by the concat below. -->
     <delete dir="${build.jupiter.xml}"/>
