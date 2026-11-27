@@ -102,6 +102,27 @@ jobs:
         if: runner.os == 'Windows'
         run: .\build.bat clean junit-report
 
+      # junit-report records failures in the junit.failed property but does not
+      # fail the build; only the "test" target does, and that also runs AntUnit.
+      # So fail the job here if any JUnit result file reports a failure or an
+      # error, and if there are no result files at all.
+      - name: Check JUnit results
+        shell: bash
+        run: |
+          set -eu
+          results=$(find build/testcases/xml -name 'TEST-*.xml')
+          if [ -z "$results" ]; then
+            echo "::error::No JUnit result files found"
+            exit 1
+          fi
+          # The attributes sit on the <testsuite> line of each result file.
+          bad=$(grep -l -E '<testsuite [^>]*(errors|failures)="[1-9]' $results || true)
+          if [ -n "$bad" ]; then
+            echo "::error::JUnit failures or errors in:"
+            echo "$bad"
+            exit 1
+          fi
+
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v4
