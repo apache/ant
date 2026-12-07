@@ -15,7 +15,7 @@ but does neither repeat nor replace it.
 The main purpose of Ant is being used as a build tool on a developer
 machine - and this shapes the security model. We know Ant is used in
 other context like continuous integration systems or embedded as a
-library. People who use Ant in a different contet should take Ant's
+library. People who use Ant in a different context should take Ant's
 assumptions about security into account.
 
 ## Trust assumptions
@@ -38,12 +38,25 @@ assumptions about security into account.
    not be able to negatively affect another user's build or data
    through Ant's operations.
 
+=======
 4. **Network content is not trusted by default.** Content fetched
    during a build via unencrypted network protocols (HTTP, plain FTP),
    or without verification of checksums or signatures, is untrusted
    input. The build file may explicitly establish trust (HTTPS,
    checksum, signature), after which the content is treated as a
    local, trusted file.
+=======
+4. **Network content is not trusted by default.** While fetching via
+   networks during a build, the input is not trusted. After the fetch
+   task completes, it is up to the build file to verify the contents
+   retrieved. Upon further use the content is treated as a local,
+   trusted file.
+
+5. **Input for tasks with the main function to validate input is not
+   trusted by default.** Ant must behave safely during the execution
+   of tasks while verifying checksums, hashes, or signatures of input
+   files.
+=======
 
 ## What we treat as a security vulnerability
 
@@ -53,12 +66,29 @@ assumptions about security into account.
   another user's build. Insecure temporary files (predictable names,
   shared directories, unsuitable permissions) are the prime example.
 
+======
 * **Attacks via untrusted network content.** If a network attacker,
   through content fetched without integrity protection, can make Ant
   write files outside the intended destination, overwrite existing
   files, or execute code, this is a vulnerability. Path traversal
   when storing files retrieved via plain FTP or HTTP falls into this
   category.
+======
+* **Attacks while retrieving network content.** If a network attacker,
+  can make Ant write files outside the intended destination, overwrite
+  existing files, or execute code, as a direct result from retrieving
+  data via a network, this is a vulnerability. Path traversal
+  when storing files retrieved via FTP, HTTP or HTTPS falls into this
+  category. (Unless, where available, options allowing path traversal
+  have explicitly been set.)
+
+* **Attacks bypassing an explicit security guarantee.** Bugs that
+  allow crafted input to bypass an explicitly made security
+  relevant claim in its options. For instance an file being written
+  outside the destination directory when an allowFilesToEscapeDest
+  option is present and is set to false, or a file being overwritten
+  while an option to prevent overwrites is set.
+=======
 
 ## What we treat as ordinary bugs
 
