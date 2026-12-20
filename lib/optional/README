@@ -2,7 +2,7 @@ This directory contains the latest distributions of JUnit 4, Hamcrest,
 and Apache AntUnit for compiling the JUnit task and running Ant's own
 tests.
 
-See the files LICENSE.hamcrest.html and LICENSE.junit4.html for the
+See the files LICENSE.hamcrest.txt and LICENSE.junit4.html for the
 terms of distribution. For more information about JUnit or the latest
 release, see <https://www.junit.org/>. For more information about
 Hamcrest or the latest release see
