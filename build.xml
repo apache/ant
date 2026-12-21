@@ -2207,35 +2207,6 @@ ${antunit.reports}
 
   <!--
        ===================================================================
-         MSI target - creates an MSI installer file with the help of
-                      the WiX toolset and the dotnet Antlib.
-       ===================================================================
-  -->
-  <target name="msi" depends="dist-internal" xmlns:dn="antlib:org.apache.ant.dotnet"
-          description="--> creates an MSI file for Ant, requires WiX and the dotnet Antlib">
-
-    <property name="msi.dir" value="${build.dir}"/>
-    <property name="msi.name" value="${name}-${project.version}.msi"/>
-    <property name="msi.file" value="${msi.dir}/${msi.name}"/>
-    <property name="wix.home" value="${user.home}/wix"/>
-    <property name="wixobj.dir" value="${build.dir}/wix"/>
-
-    <property name="dist.dir.resolved" location="${dist.dir}"/>
-
-    <mkdir dir="${wixobj.dir}"/>
-
-    <dn:wix target="${msi.file}"
-            mode="both" wixHome="${wix.home}" wixobjDestDir="${wixobj.dir}">
-      <sources dir="${etc.dir}" includes="*.wxs"/>
-      <moresources dir="${dist.dir}"/>
-
-      <candleParameter name="dist.dir" value="${dist.dir.resolved}"/>
-      <candleParameter name="version" value="${manifest-version}"/>
-    </dn:wix>
-  </target>
-
-  <!--
-       ===================================================================
          CycloneDX targets - create SBOMs
        ===================================================================
   -->
