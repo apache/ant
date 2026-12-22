@@ -6,6 +6,14 @@ Other changes:
 
  * Updated BCEL dependency to 6.13.0 because of CVE-2026-94114
 
+Fixed bugs:
+-----------
+
+ * when we added support for IPv6 addresses in scp with Ant 1.10.16 we
+   broke support for paths containing colons (e.g. Windows drive
+   letters).
+   Bugzilla Report 70268
+
 Changes from Ant 1.10.17 TO Ant 1.10.18
 =======================================
 
