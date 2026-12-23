@@ -149,6 +149,21 @@ or
 
 Which runs all tests in `org.apache.tools.ant.AntClassLoaderTest`.
 
+Tests using JUnit Jupiter live in `src/tests/junit-jupiter`. They are
+only compiled and run if the JUnit Platform launcher and the Jupiter
+engine are present in `lib/optional`, see "Optional Tasks" for how to
+download them. To run a single one of them use
+
+```sh
+./build.sh jupiter-tests '-Djupiter.includes=**/LineTokenizerTest.class'
+```
+
+or
+
+```sh
+.\build.bat jupiter-tests "-Djupiter.includes=**/LineTokenizerTest.class"
+```
+
 In order to run only a subset of AntUnit tests you can set the
 property `antunit.testcase` to an Ant pattern of files you want to
 test like in
