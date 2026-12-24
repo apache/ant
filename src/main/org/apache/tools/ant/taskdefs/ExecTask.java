@@ -67,6 +67,9 @@ public class ExecTask extends Task {
     private File input;
     private File output;
     private File error;
+    private String inputEncoding;
+    private String outputEncoding;
+    private String errorEncoding;
 
     protected Redirector redirector = new Redirector(this);
     protected RedirectorElement redirectorElement;
@@ -210,6 +213,30 @@ public class ExecTask extends Task {
         }
         this.inputString = inputString;
         incompatibleWithSpawn = true;
+    }
+
+    /**
+     * Set the encoding to use when reading the input file.
+     * @param inputEncoding the input encoding.
+     */
+    public void setInputEncoding(String inputEncoding) {
+        this.inputEncoding = inputEncoding;
+    }
+
+    /**
+     * Set the encoding to use when writing the output file.
+     * @param outputEncoding the output encoding.
+     */
+    public void setOutputEncoding(String outputEncoding) {
+        this.outputEncoding = outputEncoding;
+    }
+
+    /**
+     * Set the encoding to use when writing the error file.
+     * @param errorEncoding the error encoding.
+     */
+    public void setErrorEncoding(String errorEncoding) {
+        this.errorEncoding = errorEncoding;
     }
 
     /**
@@ -564,6 +591,15 @@ public class ExecTask extends Task {
         redirector.setInputString(inputString);
         redirector.setOutput(output);
         redirector.setError(error);
+        if (inputEncoding != null) {
+            redirector.setInputEncoding(inputEncoding);
+        }
+        if (outputEncoding != null) {
+            redirector.setOutputEncoding(outputEncoding);
+        }
+        if (errorEncoding != null) {
+            redirector.setErrorEncoding(errorEncoding);
+        }
     }
 
     /**

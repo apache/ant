@@ -557,6 +557,19 @@
         </au:assertTrue>
     </target>
 
+    <target name="test-exec-inputencoding-outputencoding"
+            depends="setUp" if="cat.can.run">
+        <exec executable="cat" input="input/iso8859-1"
+              output="${output}/exec-encoding.out"
+              inputencoding="ISO8859_1" outputencoding="UTF8" />
+        <au:assertTrue>
+            <resourcesmatch astext="true">
+                <file file="${output}/exec-encoding.out" />
+                <file file="expected/utf-8" />
+            </resourcesmatch>
+        </au:assertTrue>
+    </target>
+
     <target name="test-redirector-inputstring-output-error" depends="setUp" if="test.can.run">
         <exec executable="sh">
             <redirector inputstring="exit"
