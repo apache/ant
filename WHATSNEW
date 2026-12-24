@@ -1,6 +1,17 @@
 Changes from Ant 1.10.18 TO Ant 1.10.19
 =======================================
 
+Changes that could break older environments:
+-------------------------------------------
+
+ * we changed our jsch dependency from com.jcraft:jsch to
+   com.github.mwiede:jsch which is its official successor. This is
+   supposed to be a drop in replacement which provides support for
+   more modern cryptographic algortihms among other improvements.  We
+   haven't started to use any of the new features directly, yet, so
+   you should be able to stick with com.jcraft:jsch. If you encounter
+   any problems with com.github.mwiede:jsch, please open a bug report.
+
 Other changes:
 --------------
 
