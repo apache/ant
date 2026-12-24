@@ -53,6 +53,7 @@ public abstract class SSHBase extends Task implements LogListener {
     private String sshConfig;
     private int serverAliveCountMax = 3;
     private int serverAliveIntervalSeconds = 0;
+    private boolean enableSshRsaKeys = true;
     private final Map<String, String> additionalConfig = new HashMap<>();
 
     /**
@@ -256,6 +257,17 @@ public abstract class SSHBase extends Task implements LogListener {
     }
 
     /**
+     * Enables or disables RSA/SHA1 keys.
+     *
+     * @param enable whether to enable RSA/SHA1 keys
+     * @see "https://github.com/mwiede/jsch#why-do-ssh-rsa-type-keys-not-work-with-this-jsch-fork-and-my-server"
+     * @since 1.10.19
+     */
+    public void setEnableSshRsaKeys(boolean enable) {
+        enableSshRsaKeys = enable;
+    }
+
+    /**
      * Initialize the task.
      * This initializes the known hosts and sets the default port.
      * @throws BuildException on error
@@ -338,6 +350,13 @@ public abstract class SSHBase extends Task implements LogListener {
         if (getServerAliveIntervalSeconds() > 0) {
             session.setServerAliveCountMax(getServerAliveCountMax());
             session.setServerAliveInterval(getServerAliveIntervalSeconds() * 1000);
+        }
+
+        if (enableSshRsaKeys) {
+            session.setConfig("server_host_key",
+                              session.getConfig("server_host_key") + ",ssh-rsa");
+            session.setConfig("PubkeyAcceptedAlgorithms",
+                              session.getConfig("PubkeyAcceptedAlgorithms") + ",ssh-rsa");
         }
 
         additionalConfig.forEach((k,v) -> {
