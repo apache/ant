@@ -448,9 +448,8 @@ public class Scp extends SSHBase {
             throw new BuildException("no username was given.  Can't authenticate.");
         }
 
-        // For IPv6 addresses, the host part may contain more than one ":",
-        // look for the last occurrence
-        final int indexOfPath = uri.lastIndexOf(':');
+        final int indexOfPath = findPathInUri(uri, indexOfAt);
+
         if (indexOfPath <= indexOfAt) {
             throw new BuildException("no remote path in %s", uri);
         }
@@ -471,6 +470,39 @@ public class Scp extends SSHBase {
             remotePath = ".";
         }
         return remotePath;
+    }
+
+    private int findPathInUri(final String uri, final int indexOfAt) {
+        // host could be a bracketed IP literal
+        if (uri.charAt(indexOfAt + 1) == '[') {
+            // could be a bracketed IP literal
+            final int closingBracket = uri.indexOf(']', indexOfAt + 1);
+            if (closingBracket != -1) {
+                final int colonAfterClosingBracket = uri.indexOf(':', closingBracket);
+                if (colonAfterClosingBracket != -1) {
+                    return colonAfterClosingBracket;
+                }
+            }
+        }
+
+        // For IPv6 addresses, the host part may contain more than one ":",
+        // look for the last occurrence
+        final int firstColon = uri.indexOf(':', indexOfAt + 1);
+        final int lastColon = uri.lastIndexOf(':');
+        if (firstColon == lastColon) {
+            return firstColon;
+        }
+
+        // potential Windows path with drive letter
+        if (Character.isLetter(uri.charAt(lastColon - 1))) {
+            final int nextToLastColon = uri.lastIndexOf(':', lastColon - 1);
+            if (nextToLastColon == lastColon - 2
+                || (nextToLastColon == lastColon - 3 && uri.charAt(nextToLastColon + 1) == '/')) {
+                return nextToLastColon;
+            }
+        }
+
+        return lastColon;
     }
 
     private static boolean isRemoteUri(final String uri) {
