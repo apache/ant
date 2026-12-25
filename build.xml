@@ -2582,14 +2582,14 @@ ${antunit.reports}
     <cdx:component
         id="cdx-jsch"
         name="jsch"
-        group="com.jcraft"
+        group="com.github.mwiede"
         description="JSch is a pure Java implementation of SSH2"
         version="${jsch.version}">
       <externalReference
           type="WEBSITE"
-          url="http://www.jcraft.com/"/>
+          url="https://github.com/mwiede/jsch"/>
       <license name="Revised BSD">
-        <url url="http://www.jcraft.com/jsch/LICENSE.txt"/>
+        <url url="https://github.com/mwiede/jsch/blob/master/LICENSE.txt"/>
       </license>
     </cdx:component>
     <optional-sbom dep="jsch" nameSuffix="+ JSch"/>

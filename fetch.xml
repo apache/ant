@@ -246,7 +246,7 @@ Set -Ddest=LOCATION on the command line
           description="load networking libraries (commons-net and JSch)"
           depends="init">
     <f2 project="commons-net"/>
-    <f2 project="com.jcraft" archive="jsch"/>
+    <f2 project="com.github.mwiede" archive="jsch"/>
   </target>
 
   <target name="regexp"
