@@ -43,6 +43,9 @@ public abstract class SSHBase extends Task implements LogListener {
 
     /** Default listen port for SSH daemon */
     private static final int SSH_PORT = 22;
+    private static final String SERVER_HOST_KEY = "server_host_key";
+    private static final String PUBKEY_ACCEPTED_ALGORITHMS = "PubkeyAcceptedAlgorithms";
+    private static final String SSH_RSA = "ssh-rsa";
 
     private String host;
     private String knownHosts;
@@ -353,10 +356,18 @@ public abstract class SSHBase extends Task implements LogListener {
         }
 
         if (enableSshRsaKeys) {
-            session.setConfig("server_host_key",
-                              session.getConfig("server_host_key") + ",ssh-rsa");
-            session.setConfig("PubkeyAcceptedAlgorithms",
-                              session.getConfig("PubkeyAcceptedAlgorithms") + ",ssh-rsa");
+            String serverHostKeyConfig = session.getConfig(SERVER_HOST_KEY);
+            if (serverHostKeyConfig == null || "".equals(serverHostKeyConfig)) {
+                session.setConfig(SERVER_HOST_KEY, SSH_RSA);
+            } else {
+                session.setConfig(SERVER_HOST_KEY, serverHostKeyConfig + "," + SSH_RSA);
+            }
+            String pubkeyAcceptedAlgorithmConfig = session.getConfig(PUBKEY_ACCEPTED_ALGORITHMS);
+            if (pubkeyAcceptedAlgorithmConfig == null || "".equals(pubkeyAcceptedAlgorithmConfig)) {
+                session.setConfig(PUBKEY_ACCEPTED_ALGORITHMS, SSH_RSA);
+            } else {
+                session.setConfig(PUBKEY_ACCEPTED_ALGORITHMS, pubkeyAcceptedAlgorithmConfig + "," + SSH_RSA);
+            }
         }
 
         additionalConfig.forEach((k,v) -> {
