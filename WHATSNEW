@@ -6,11 +6,23 @@ Changes that could break older environments:
 
  * we changed our jsch dependency from com.jcraft:jsch to
    com.github.mwiede:jsch which is its official successor. This is
-   supposed to be a drop in replacement which provides support for
+   supposed to be a drop-in replacement which provides support for
    more modern cryptographic algortihms among other improvements.  We
    haven't started to use any of the new features directly, yet, so
    you should be able to stick with com.jcraft:jsch. If you encounter
    any problems with com.github.mwiede:jsch, please open a bug report.
+
+   Like the client of OpenSSH version 8.8 and later
+   com.github.mwiede:jsch disables the combination of RSA and SHA1
+   hashes - what OpenSSH calls "ssh-rsa" - by default. This may lead
+   to problems when connecting to old OpenSSH servers that won't
+   upgrade to SHA2 hashes. If you want to connect to such an old SSH
+   server using an RSA key you must explicitly enable the combination
+   via a new enableSshRsaKeys attribute on sshexec/sshsession/scp.
+   More details can be found at
+   https://github.com/mwiede/jsch#why-do-ssh-rsa-type-keys-not-work-with-this-jsch-fork-and-my-server
+   - the enableSshRsaKeys attribute adds ssh-rsa to the supported
+   algorithms on a per session basis.
 
 Other changes:
 --------------

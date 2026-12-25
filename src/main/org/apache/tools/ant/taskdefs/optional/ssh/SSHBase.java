@@ -56,7 +56,7 @@ public abstract class SSHBase extends Task implements LogListener {
     private String sshConfig;
     private int serverAliveCountMax = 3;
     private int serverAliveIntervalSeconds = 0;
-    private boolean enableSshRsaKeys = true;
+    private boolean enableSshRsaKeys = false;
     private final Map<String, String> additionalConfig = new HashMap<>();
 
     /**
@@ -260,7 +260,10 @@ public abstract class SSHBase extends Task implements LogListener {
     }
 
     /**
-     * Enables or disables RSA/SHA1 keys.
+     * Enables or disables usage of RSA signatures using SHA1 hashes,
+     * which OpenSSH calls "ssh-rsa" as algorithm.
+     *
+     * <p>The default is to disable "ssh-rsa".</p>
      *
      * @param enable whether to enable RSA/SHA1 keys
      * @see "https://github.com/mwiede/jsch#why-do-ssh-rsa-type-keys-not-work-with-this-jsch-fork-and-my-server"
