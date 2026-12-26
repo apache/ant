@@ -216,27 +216,36 @@ public class ExecTask extends Task {
     }
 
     /**
-     * Set the encoding to use when reading the input file.
+     * Set the encoding to use for input filtering and decoding the process's output and error streams.
+     *
      * @param inputEncoding the input encoding.
+     * @since Ant 1.10.19
      */
     public void setInputEncoding(String inputEncoding) {
         this.inputEncoding = inputEncoding;
+        incompatibleWithSpawn = true;
     }
 
     /**
-     * Set the encoding to use when writing the output file.
+     * Set the encoding of the redirected standard output.
+     *
      * @param outputEncoding the output encoding.
+     * @since Ant 1.10.19
      */
     public void setOutputEncoding(String outputEncoding) {
         this.outputEncoding = outputEncoding;
+        incompatibleWithSpawn = true;
     }
 
     /**
-     * Set the encoding to use when writing the error file.
+     * Set the encoding of the redirected standard error.
+     *
      * @param errorEncoding the error encoding.
+     * @since Ant 1.10.19
      */
     public void setErrorEncoding(String errorEncoding) {
         this.errorEncoding = errorEncoding;
+        incompatibleWithSpawn = true;
     }
 
     /**
