@@ -557,6 +557,67 @@
         </au:assertTrue>
     </target>
 
+    <target name="test-exec-inputencoding-outputencoding"
+            depends="setUp" if="cat.can.run">
+        <exec executable="cat" input="input/iso8859-1"
+              output="${output}/exec-encoding.out"
+              inputencoding="ISO8859_1" outputencoding="UTF8" />
+        <au:assertTrue>
+            <resourcesmatch astext="false">
+                <file file="${output}/exec-encoding.out" />
+                <file file="expected/utf-8" />
+            </resourcesmatch>
+        </au:assertTrue>
+    </target>
+
+    <target name="test-exec-errorencoding" depends="setUp" if="test.can.run">
+        <exec executable="sh" input="input/iso8859-1"
+              error="${output}/exec-encoding.err"
+              inputencoding="ISO8859_1" errorencoding="UTF8">
+            <arg value="-c" />
+            <arg value="cat &gt;&amp;2" />
+        </exec>
+        <au:assertTrue>
+            <resourcesmatch astext="false">
+                <file file="${output}/exec-encoding.err" />
+                <file file="expected/utf-8" />
+            </resourcesmatch>
+        </au:assertTrue>
+    </target>
+
+    <target name="setUpSpawnEncoding">
+        <condition property="spawn-test-java"
+                   value="${java.home}/bin/java.exe"
+                   else="${java.home}/bin/java">
+            <os family="dos" />
+        </condition>
+    </target>
+
+    <!-- Use the default encoding to avoid starting conversion threads on an unfixed build. -->
+    <target name="test-spawn-inputencoding" depends="setUpSpawnEncoding">
+        <au:expectfailure expectedMessage="not compatible with spawn">
+            <exec executable="${spawn-test-java}" spawn="true" inputencoding="${file.encoding}">
+                <arg value="-version" />
+            </exec>
+        </au:expectfailure>
+    </target>
+
+    <target name="test-spawn-outputencoding" depends="setUpSpawnEncoding">
+        <au:expectfailure expectedMessage="not compatible with spawn">
+            <exec executable="${spawn-test-java}" spawn="true" outputencoding="${file.encoding}">
+                <arg value="-version" />
+            </exec>
+        </au:expectfailure>
+    </target>
+
+    <target name="test-spawn-errorencoding" depends="setUpSpawnEncoding">
+        <au:expectfailure expectedMessage="not compatible with spawn">
+            <exec executable="${spawn-test-java}" spawn="true" errorencoding="${file.encoding}">
+                <arg value="-version" />
+            </exec>
+        </au:expectfailure>
+    </target>
+
     <target name="test-redirector-inputstring-output-error" depends="setUp" if="test.can.run">
         <exec executable="sh">
             <redirector inputstring="exit"
