@@ -71,5 +71,114 @@ public class A {
     <au:assertLogContains text="to System.err"/>
   </target>
 
+
+  <target name="-setUpEncodingClass">
+    <mkdir dir="${input}"/>
+    <mkdir dir="${output}"/>
+    <echo file="${input}/ByteEcho.java"><![CDATA[
+public class ByteEcho {
+    public static void main(String[] args) throws java.io.IOException {
+        int b;
+        while ((b = System.in.read()) != -1) {
+            System.out.write(b);
+            System.err.write(b);
+        }
+        System.out.flush();
+        System.err.flush();
+    }
+}]]></echo>
+    <javac srcdir="${input}" destdir="${output}"/>
+    <echo file="${input}/latin1.txt" encoding="ISO-8859-1" message="&#xe9;&#xf1;"/>
+    <echo file="${input}/utf8.txt" encoding="UTF-8" message="&#xe9;&#xf1;"/>
+    <echo file="${input}/utf16le.txt" encoding="UTF-16LE" message="&#xe9;&#xf1;"/>
+    <echo file="${input}/utf16be.txt" encoding="UTF-16BE" message="&#xe9;&#xf1;"/>
+  </target>
+
+  <target name="testForkedEncodings" depends="-setUpEncodingClass">
+    <java fork="true" classname="ByteEcho" failonerror="true"
+          input="${input}/latin1.txt" output="${output}/stdout" error="${output}/stderr"
+          inputencoding="ISO-8859-1" outputencoding="UTF-8" errorencoding="UTF-16LE">
+      <classpath location="${output}"/>
+    </java>
+    <au:assertTrue>
+      <resourcesmatch astext="false">
+        <file file="${output}/stdout"/>
+        <file file="${input}/utf8.txt"/>
+      </resourcesmatch>
+    </au:assertTrue>
+    <au:assertTrue>
+      <resourcesmatch astext="false">
+        <file file="${output}/stderr"/>
+        <file file="${input}/utf16le.txt"/>
+      </resourcesmatch>
+    </au:assertTrue>
+  </target>
+
+  <target name="testNestedEncodingPrecedence" depends="-setUpEncodingClass">
+    <java fork="true" classname="ByteEcho" failonerror="true"
+          input="${input}/latin1.txt" output="${output}/stdout" error="${output}/stderr"
+          inputencoding="UTF-8" outputencoding="UTF-8" errorencoding="UTF-16LE">
+      <classpath location="${output}"/>
+      <redirector inputencoding="ISO-8859-1" outputencoding="UTF-16BE"/>
+    </java>
+    <au:assertTrue>
+      <resourcesmatch astext="false">
+        <file file="${output}/stdout"/>
+        <file file="${input}/utf16be.txt"/>
+      </resourcesmatch>
+    </au:assertTrue>
+    <au:assertTrue>
+      <resourcesmatch astext="false">
+        <file file="${output}/stderr"/>
+        <file file="${input}/utf16le.txt"/>
+      </resourcesmatch>
+    </au:assertTrue>
+  </target>
+
+  <target name="testSpawnInputEncoding" depends="-setUpWriterClass">
+    <au:expectfailure expectedMessage="not compatible with spawn">
+      <java classname="A" fork="true" spawn="true" inputencoding="${file.encoding}">
+        <classpath location="${output}"/>
+      </java>
+    </au:expectfailure>
+  </target>
+
+  <target name="testSpawnOutputEncoding" depends="-setUpWriterClass">
+    <au:expectfailure expectedMessage="not compatible with spawn">
+      <java classname="A" fork="true" spawn="true" outputencoding="${file.encoding}">
+        <classpath location="${output}"/>
+      </java>
+    </au:expectfailure>
+  </target>
+
+  <target name="testSpawnErrorEncoding" depends="-setUpWriterClass">
+    <au:expectfailure expectedMessage="not compatible with spawn">
+      <java classname="A" fork="true" spawn="true" errorencoding="${file.encoding}">
+        <classpath location="${output}"/>
+      </java>
+    </au:expectfailure>
+  </target>
+
+  <target name="testNonForkedEncodings" depends="-setUpWriterClass">
+    <echo file="${input}/stdout.txt" encoding="UTF-16LE" message="to System.out${line.separator}"/>
+    <echo file="${input}/stderr.txt" encoding="UTF-16BE" message="to System.err${line.separator}"/>
+    <java classname="A" fork="false" failonerror="true" output="${output}/stdout" error="${output}/stderr"
+          outputencoding="UTF-16LE" errorencoding="UTF-16BE">
+      <classpath location="${output}"/>
+    </java>
+    <au:assertTrue>
+      <resourcesmatch astext="false">
+        <file file="${output}/stdout"/>
+        <file file="${input}/stdout.txt"/>
+      </resourcesmatch>
+    </au:assertTrue>
+    <au:assertTrue>
+      <resourcesmatch astext="false">
+        <file file="${output}/stderr"/>
+        <file file="${input}/stderr.txt"/>
+      </resourcesmatch>
+    </au:assertTrue>
+  </target>
+
 </project>
 

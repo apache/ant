@@ -10,6 +10,9 @@ Other changes:
    and errorencoding attributes directly, without a nested <redirector>.
    Bugzilla Report 70186
 
+ * The <java> task now also supports the inputencoding, outputencoding and
+   errorencoding attributes directly, without a nested <redirector>.
+
  * <move preservelastmodified="false"/> will now always change the
    last modified timestamp of the target file to the current timestamp.
    Bugzilla Report 7157
