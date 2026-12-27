@@ -6,8 +6,8 @@ Other changes:
 
  * Updated BCEL dependency to 6.13.0 because of CVE-2026-94114
 
- * The <exec> task now supports the inputencoding, outputencoding and
-   errorencoding attributes directly, without a nested <redirector>.
+ * The <exec> and <apply> tasks now support the inputencoding, outputencoding
+   and errorencoding attributes directly, without a nested <redirector>.
    Bugzilla Report 70186
 
 Changes from Ant 1.10.17 TO Ant 1.10.18
