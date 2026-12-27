@@ -155,9 +155,9 @@ public class Move extends Copy {
                         if ((i + 1) == toFiles.length && !selfMove) {
                             // Only try to move if this is the last mapped file
                             // and one of the mappings isn't to itself
-                            moveFile(f, d, filtering, forceOverwrite);
+                            moveFile(f, d);
                         } else {
-                            copyFile(f, d, filtering, forceOverwrite);
+                            copyFile(f, d);
                         }
                     }
                 }
@@ -206,7 +206,7 @@ public class Move extends Copy {
      * Try to move the file via a rename, but if this fails or filtering
      * is enabled, copy the file then delete the sourceFile.
      */
-    private void moveFile(File fromFile, File toFile, boolean filtering, boolean overwrite) {
+    private void moveFile(File fromFile, File toFile) {
         boolean moved = false;
         try {
             log("Attempting to rename: " + fromFile + " to " + toFile, verbosity);
@@ -217,7 +217,7 @@ public class Move extends Copy {
         }
 
         if (!moved) {
-            copyFile(fromFile, toFile, filtering, overwrite);
+            copyFile(fromFile, toFile);
             if (!getFileUtils().tryHardToDelete(fromFile, performGc)) {
                 throw new BuildException("Unable to delete file %s",
                     fromFile.getAbsolutePath());
@@ -232,7 +232,7 @@ public class Move extends Copy {
      * @param filtering boolean
      * @param overwrite boolean
      */
-    private void copyFile(File fromFile, File toFile, boolean filtering, boolean overwrite) {
+    private void copyFile(File fromFile, File toFile) {
         try {
             log("Copying " + fromFile + " to " + toFile, verbosity);
 
@@ -378,6 +378,11 @@ public class Move extends Copy {
                     destFile);
             }
         }
-        return sourceFile.renameTo(destFile);
+        boolean moved = sourceFile.renameTo(destFile);
+        if (moved) {
+            getFileUtils().setFileLastModified(destFile,
+                getPreserveLastModified() ? sourceFile.lastModified() : -1);
+        }
+        return moved;
     }
 }

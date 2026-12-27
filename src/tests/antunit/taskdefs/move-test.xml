@@ -225,4 +225,51 @@
       </filterset>
     </move>
   </target>
+
+  <target name="preserveLastModifiedSetup">
+    <mkdir dir="${input}"/>
+    <touch file="${input}/${file}" millis="1000"/>
+    <mkdir dir="${output}"/>
+    <property name="referencefile" value="${output}/reference"/>
+    <touch file="${referencefile}" millis="3000"/>
+  </target>
+
+  <target name="testPreserveLastModifiedTrueWithFiltering"
+          depends="preserveLastModifiedSetup">
+    <move toDir="${output}" preserveLastModified="true" filtering="true">
+      <fileset dir="${input}"/>
+      <filterset>
+        <filter token="foo" value="bar"/>
+      </filterset>
+    </move>
+    <au:assertDestIsOutofdate src="${referencefile}" dest="${output}/${file}"/>
+  </target>
+
+  <target name="testPreserveLastModifiedFalseWithFiltering"
+          depends="preserveLastModifiedSetup">
+    <move toDir="${output}" preserveLastModified="false" filtering="true">
+      <fileset dir="${input}"/>
+      <filterset>
+        <filter token="foo" value="bar"/>
+      </filterset>
+    </move>
+    <au:assertDestIsUptodate src="${referencefile}" dest="${output}/${file}"/>
+  </target>
+
+  <target name="testPreserveLastModifiedTrueWithoutFiltering"
+          depends="preserveLastModifiedSetup">
+    <move toDir="${output}" preserveLastModified="true" filtering="false">
+      <fileset dir="${input}"/>
+    </move>
+    <au:assertDestIsOutofdate src="${referencefile}" dest="${output}/${file}"/>
+  </target>
+
+  <target name="testPreserveLastModifiedFalseWithoutFiltering"
+          depends="preserveLastModifiedSetup">
+    <move toDir="${output}" preserveLastModified="false" filtering="false">
+      <fileset dir="${input}"/>
+    </move>
+    <au:assertDestIsUptodate src="${referencefile}" dest="${output}/${file}"/>
+  </target>
+
 </project>
