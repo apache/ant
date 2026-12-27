@@ -74,7 +74,9 @@ standard input.</p>
     <td>spawn</td>
     <td>whether or not you want the commands to be spawned.<br/>  If you spawn a command, its output
     will not be logged by Ant.<br/>  The input, output, error, and result property settings are not
-    active when spawning a process.<br/>  <em>since Ant 1.6</em></td>
+    active when spawning a process.<br/>
+    The <var>inputencoding</var>, <var>outputencoding</var> and <var>errorencoding</var> attributes
+    are incompatible with spawning a process.<br/>  <em>since Ant 1.6</em></td>
     <td>No; default is <q>false</q></td>
   </tr>
   <tr>
@@ -159,6 +161,23 @@ standard input.</p>
     <td>A string which serves as the input stream for the executed command. This attribute is
     mutually exclusive with the <var>input</var> attribute.  <em>since Ant 1.6</em></td>
     <td>No</td>
+  </tr>
+  <tr>
+    <td>inputencoding</td>
+    <td>The character encoding of the input when applying input filters, and of the
+      command's output and error streams when decoding them for conversion.
+      <em>Since Ant 1.10.19</em></td>
+    <td>No; defaults to the JVM's <code>file.encoding</code> system property</td>
+  </tr>
+  <tr>
+    <td>outputencoding</td>
+    <td>The character encoding of the redirected standard output. <em>Since Ant 1.10.19</em></td>
+    <td>No; defaults to the JVM's <code>file.encoding</code> system property</td>
+  </tr>
+  <tr>
+    <td>errorencoding</td>
+    <td>The character encoding of the redirected standard error. <em>Since Ant 1.10.19</em></td>
+    <td>No; defaults to the JVM's <code>file.encoding</code> system property</td>
   </tr>
   <tr>
     <td>resultproperty</td>

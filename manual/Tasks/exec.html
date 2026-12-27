@@ -155,7 +155,9 @@ standard input.</p>
     <td>spawn</td>
     <td>whether or not you want the command to be spawned<br/>If you spawn a command, its output
     will not be logged by Ant.<br/>The <var>input</var>, <var>output</var>, <var>error</var>,
-    and <var>result</var> property settings are not active when spawning a process.<br/><em>since
+    and <var>result</var> property settings are not active when spawning a process.<br/>
+    The <var>inputencoding</var>, <var>outputencoding</var> and <var>errorencoding</var> attributes
+    are incompatible with spawning a process.<br/><em>since
     Ant 1.6</em>
     </td>
     <td>No; default is <q>false</q></td>
@@ -209,6 +211,23 @@ standard input.</p>
     <td>A string which serves as the input stream for the executed command. This attribute is
       mutually exclusive with the <var>input</var> attribute.  <em>since Ant 1.6</em></td>
     <td>No</td>
+  </tr>
+  <tr>
+    <td>inputencoding</td>
+    <td>The character encoding of the input when applying input filters, and of the
+      command's output and error streams when decoding them for conversion.
+      <em>Since Ant 1.10.19</em></td>
+    <td>No; defaults to the JVM's <code>file.encoding</code> system property</td>
+  </tr>
+  <tr>
+    <td>outputencoding</td>
+    <td>The character encoding of the redirected standard output. <em>Since Ant 1.10.19</em></td>
+    <td>No; defaults to the JVM's <code>file.encoding</code> system property</td>
+  </tr>
+  <tr>
+    <td>errorencoding</td>
+    <td>The character encoding of the redirected standard error. <em>Since Ant 1.10.19</em></td>
+    <td>No; defaults to the JVM's <code>file.encoding</code> system property</td>
   </tr>
   <tr>
     <td>resultproperty</td>
@@ -334,7 +353,9 @@ The most notable peculiarity stems from the retention of the <code>&lt;exec&gt;<
 for backwards compatibility.  Any file mapping is done using a <code>null</code> sourcefile;
 therefore not all<a href="../Types/mapper.html">Mapper</a> types will return results.  When no
 results are returned, redirection specifications will fall back to the task level attributes.  In
-practice this means that defaults can be specified for input, output, and error output files.</p>
+practice this means that defaults can be specified for input, output, and error output files.
+Encoding attributes specified on a nested redirector also override the corresponding task-level
+attributes.</p>
 <h3>Errors and return codes</h3>
 <p>By default the return code of a <code>&lt;exec&gt;</code> is ignored; when you
 set <var>failonerror</var> to <q>true</q> then any return code signaling failure (OS specific)

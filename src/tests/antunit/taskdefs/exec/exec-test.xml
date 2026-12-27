@@ -557,6 +557,59 @@
         </au:assertTrue>
     </target>
 
+    <target name="test-exec-inputencoding-outputencoding"
+            depends="setUp" if="cat.can.run">
+        <exec executable="cat" input="input/iso8859-1"
+              output="${output}/exec-encoding.out"
+              inputencoding="ISO8859_1" outputencoding="UTF8" />
+        <au:assertTrue>
+            <resourcesmatch astext="false">
+                <file file="${output}/exec-encoding.out" />
+                <file file="expected/utf-8" />
+            </resourcesmatch>
+        </au:assertTrue>
+    </target>
+
+    <target name="test-exec-errorencoding" depends="setUp" if="test.can.run">
+        <exec executable="sh" input="input/iso8859-1"
+              error="${output}/exec-encoding.err"
+              inputencoding="ISO8859_1" errorencoding="UTF8">
+            <arg value="-c" />
+            <arg value="cat &gt;&amp;2" />
+        </exec>
+        <au:assertTrue>
+            <resourcesmatch astext="false">
+                <file file="${output}/exec-encoding.err" />
+                <file file="expected/utf-8" />
+            </resourcesmatch>
+        </au:assertTrue>
+    </target>
+
+    <!-- Use the default encoding to avoid starting conversion threads on an unfixed build. -->
+    <target name="test-spawn-inputencoding" depends="setUp" if="wc.can.run">
+        <au:expectfailure expectedMessage="not compatible with spawn">
+            <exec executable="wc" spawn="true" inputencoding="${file.encoding}">
+                <arg value="--version" />
+            </exec>
+        </au:expectfailure>
+    </target>
+
+    <target name="test-spawn-outputencoding" depends="setUp" if="wc.can.run">
+        <au:expectfailure expectedMessage="not compatible with spawn">
+            <exec executable="wc" spawn="true" outputencoding="${file.encoding}">
+                <arg value="--version" />
+            </exec>
+        </au:expectfailure>
+    </target>
+
+    <target name="test-spawn-errorencoding" depends="setUp" if="wc.can.run">
+        <au:expectfailure expectedMessage="not compatible with spawn">
+            <exec executable="wc" spawn="true" errorencoding="${file.encoding}">
+                <arg value="--version" />
+            </exec>
+        </au:expectfailure>
+    </target>
+
     <target name="test-redirector-inputstring-output-error" depends="setUp" if="test.can.run">
         <exec executable="sh">
             <redirector inputstring="exit"
