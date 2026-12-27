@@ -67,6 +67,9 @@ public class Java extends Task {
     private File input;
     private File output;
     private File error;
+    private String inputEncoding;
+    private String outputEncoding;
+    private String errorEncoding;
 
     // CheckStyle:VisibilityModifier OFF - bc
     protected Redirector redirector = new Redirector(this);
@@ -604,6 +607,39 @@ public class Java extends Task {
     }
 
     /**
+     * Set the encoding to use for input filtering and decoding the process's output and error streams.
+     *
+     * @param inputEncoding the input encoding.
+     * @since Ant 1.10.19
+     */
+    public void setInputEncoding(String inputEncoding) {
+        this.inputEncoding = inputEncoding;
+        incompatibleWithSpawn = true;
+    }
+
+    /**
+     * Set the encoding of the redirected standard output.
+     *
+     * @param outputEncoding the output encoding.
+     * @since Ant 1.10.19
+     */
+    public void setOutputEncoding(String outputEncoding) {
+        this.outputEncoding = outputEncoding;
+        incompatibleWithSpawn = true;
+    }
+
+    /**
+     * Set the encoding of the redirected standard error.
+     *
+     * @param errorEncoding the error encoding.
+     * @since Ant 1.10.19
+     */
+    public void setErrorEncoding(String errorEncoding) {
+        this.errorEncoding = errorEncoding;
+        incompatibleWithSpawn = true;
+    }
+
+    /**
      * Set whether error output of exec is logged. This is only useful
      * when output is being redirected and error output is desired in the
      * Ant log.
@@ -865,6 +901,15 @@ public class Java extends Task {
         redirector.setInputString(inputString);
         redirector.setOutput(output);
         redirector.setError(error);
+        if (inputEncoding != null) {
+            redirector.setInputEncoding(inputEncoding);
+        }
+        if (outputEncoding != null) {
+            redirector.setOutputEncoding(outputEncoding);
+        }
+        if (errorEncoding != null) {
+            redirector.setErrorEncoding(errorEncoding);
+        }
         if (redirectorElement != null) {
             redirectorElement.configure(redirector);
         }

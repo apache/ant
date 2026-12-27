@@ -112,8 +112,8 @@ because it tries to read from the standard input.</p>
     <td>spawn</td>
     <td>if enabled allows to start a process which will outlive Ant.<br/>Requires
       that <var>fork</var> is <q>true</q>, and not compatible
-      with <var>timeout</var>, <var>input</var>, <var>output</var>, <var>error</var>, <var>result</var>
-      attributes</td>
+      with <var>timeout</var>, <var>input</var>, <var>output</var>, <var>error</var>, <var>result</var>,
+      <var>inputencoding</var>, <var>outputencoding</var>, <var>errorencoding</var> attributes</td>
     <td>No; default is <q>false</q></td>
   </tr>
   <tr>
@@ -201,6 +201,23 @@ because it tries to read from the standard input.</p>
       mutually exclusive with the <var>input</var> attribute.</td>
     <td>No; default is to take standard input from console unless <var>spawn</var>
       is <q>true</q>)</td>
+  </tr>
+  <tr>
+    <td>inputencoding</td>
+    <td>The character encoding of the input when applying input filters, and of the
+      command's output and error streams when decoding them for conversion.
+      <em>Since Ant 1.10.19</em></td>
+    <td>No; defaults to the JVM's <code>file.encoding</code> system property</td>
+  </tr>
+  <tr>
+    <td>outputencoding</td>
+    <td>The character encoding of the redirected standard output. <em>Since Ant 1.10.19</em></td>
+    <td>No; defaults to the JVM's <code>file.encoding</code> system property</td>
+  </tr>
+  <tr>
+    <td>errorencoding</td>
+    <td>The character encoding of the redirected standard error. <em>Since Ant 1.10.19</em></td>
+    <td>No; defaults to the JVM's <code>file.encoding</code> system property</td>
   </tr>
   <tr>
     <td>newenvironment</td>
@@ -316,7 +333,10 @@ for backwards compatibility.  Any file mapping is done using a <code>null</code>
 therefore not all <a href="../Types/mapper.html">Mapper</a> types will return results.  When no
 results are returned, redirection specifications will fall back to the task level attributes.  In
 practice this means that defaults can be specified for <var>input</var>, <var>output</var>,
-and <var>error</var> output files.</p>
+and <var>error</var> output files. Encoding attributes specified on a nested redirector
+override the corresponding task-level attributes.</p>
+<p>When <var>fork</var> is <q>false</q>, output and error are demultiplexed using the Ant JVM's
+default character encoding before redirection.</p>
 <h3 id="failonerror">Errors and return codes</h3>
 <p>By default, the return code of a <code>&lt;java&gt;</code> is ignored.  Alternatively, you can
 set <var>resultproperty</var> to the name of a property and have it assigned to the result code
