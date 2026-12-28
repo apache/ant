@@ -17,6 +17,9 @@
  */
 package org.apache.tools.ant.util;
 
+import java.text.ParseException;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Calendar;
 import java.util.TimeZone;
 
@@ -104,5 +107,44 @@ public class DateUtilsTest {
         // should be new moon
         cal.set(2002, 2, 12);
         assertEquals(0, DateUtils.getPhaseOfMoon(cal));
+    }
+
+    @Test
+    public void testLenientDateTime() throws ParseException {
+        assertEquals(1488622499999L,
+                DateUtils.parseLenientDateTime("2017-03-04 15:14:59.999 +0500").getTime());
+        assertEquals(1488622499999L,
+                DateUtils.parseLenientDateTime("2017-03-04T15:14:59.999+05:00").getTime());
+        assertEquals(1488622499999L,
+                DateUtils.parseLenientDateTime("2017-03-04 10:14:59.999").getTime());
+        assertEquals(1488622499999L,
+                DateUtils.parseLenientDateTime("2017-03-04T10:14:59.999Z").getTime());
+        assertEquals(1488622499000L,
+                DateUtils.parseLenientDateTime("2017-03-04 00:14:59 -10").getTime());
+        assertEquals(1488622440000L,
+                DateUtils.parseLenientDateTime("2017-03-04t00:14-10").getTime());
+        assertEquals(1488622499999L, DateUtils.parseLenientDateTime("1488622499999").getTime());
+    }
+
+    @Test
+    public void testLenientDateTimeUsStyle() throws ParseException {
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDateTime morning = LocalDateTime.of(2017, 3, 4, 10, 14);
+        LocalDateTime evening = morning.plusHours(12);
+        assertEquals(morning.atZone(zone).toInstant().toEpochMilli(),
+                DateUtils.parseLenientDateTime("03/04/2017 10:14 AM").getTime());
+        assertEquals(morning.plusSeconds(59).atZone(zone).toInstant().toEpochMilli(),
+                DateUtils.parseLenientDateTime("03/04/2017 10:14:59 AM").getTime());
+        assertEquals(evening.atZone(zone).toInstant().toEpochMilli(),
+                DateUtils.parseLenientDateTime("03/04/2017 10:14 PM").getTime());
+        assertEquals(evening.plusSeconds(59).atZone(zone).toInstant().toEpochMilli(),
+                DateUtils.parseLenientDateTime("03/04/2017 10:14:59 PM").getTime());
+        assertEquals(morning.plusMonths(4).atZone(zone).toInstant().toEpochMilli(),
+                DateUtils.parseLenientDateTime("07/04/2017 10:14 AM").getTime());
+    }
+
+    @Test(expected = ParseException.class)
+    public void testMalformedLenientDateTime() throws ParseException {
+        DateUtils.parseLenientDateTime("not a date");
     }
 }
