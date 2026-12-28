@@ -28,6 +28,7 @@ import java.io.OutputStreamWriter;
 import java.io.PrintStream;
 import java.io.PushbackReader;
 import java.io.Serializable;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -287,7 +288,17 @@ public class LayoutPreservingProperties extends Properties {
         final int totalLines = logicalLines.size();
 
         if (header != null) {
-            osw.write("#" + header + eol);
+            try (StringReader sr = new StringReader(header);
+                 BufferedReader br = new BufferedReader(sr)) {
+                String line = br.readLine();
+                while (line != null) {
+                    if (!line.startsWith("#")) {
+                        line = "#" + line;
+                    }
+                    osw.write(line + eol);
+                    line = br.readLine();
+                }
+            }
             if (totalLines > 0
                 && logicalLines.get(0) instanceof Comment
                 && header.equals(logicalLines.get(0).toString().substring(1))) {

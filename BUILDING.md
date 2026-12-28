@@ -13,6 +13,9 @@ In addition some Ant tasks need external libraries, see the section
 
 ## Bootstrapping Ant
 
+The environment variable `JAVA_HOME` must be set to the directory
+where the JDK you want to use is installed.
+
 Ant uses Ant to build itself. But rather than requiring an installed
 version of Ant it contains scripts to bootstrap itself using tools
 provided by the JDK alone.

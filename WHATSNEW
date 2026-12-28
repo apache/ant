@@ -17,6 +17,13 @@ Other changes:
    last modified timestamp of the target file to the current timestamp.
    Bugzilla Report 7157
 
+Fixed bugs:
+-----------
+
+ * LayoutPreservingProperties now properly handles file comments
+   spanning multiple lines.
+   Bugzilla Report 70428
+
 Changes from Ant 1.10.17 TO Ant 1.10.18
 =======================================
 

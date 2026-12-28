@@ -157,6 +157,23 @@ public class LayoutPreservingPropertiesTest {
     }
 
     @Test
+    public void testStoreWithMultiLineHeaderHeader() throws Exception {
+        File simple = new File(ROOT, "src/etc/testcases/util/simple.properties");
+        FileInputStream fis = new FileInputStream(simple);
+        lpf.load(fis);
+
+        try (FileOutputStream fos = new FileOutputStream(tmp)) {
+            lpf.store(fos, "file-header\r\n#line2\nline3");
+        }
+
+        // and check that the resulting file looks okay
+        assertThat("should have had header ", readFile(tmp),
+                   startsWith("#file-header" + System.lineSeparator()
+                              + "#line2" + System.lineSeparator()
+                              + "#line3" + System.lineSeparator()));
+    }
+
+    @Test
     public void testClear() throws Exception {
         File simple = new File(ROOT, "src/etc/testcases/util/simple.properties");
         FileInputStream fis = new FileInputStream(simple);
