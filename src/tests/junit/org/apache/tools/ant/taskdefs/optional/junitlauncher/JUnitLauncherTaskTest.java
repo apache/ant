@@ -574,6 +574,24 @@ public class JUnitLauncherTaskTest {
                 "<failure message=\"Intentionally failing in @BeforeEach of " + testClassName);
     }
 
+    /**
+     * Tests that aborted tests are reported as skipped, including the cause, by the
+     * legacy-xml reporter
+     */
+    @Test
+    public void testAbortedTestsInLegacyXML() throws Exception {
+        buildRule.executeTarget("test-aborted-tests-legacy-xml");
+
+        final String xmlReportFile = "JupiterSampleTest-AbortedTests.xml";
+        // 1 disabled test and 8 aborted invocations of the parameterized tests
+        assertPresentInLegacyXMLFile(xmlReportFile, " skipped=\"9\"");
+        assertPresentInLegacyXMLFile(xmlReportFile,
+                "<skipped message=\"Assumption failed: Skipping testEvenFails\""
+                        + " type=\"org.opentest4j.TestAbortedException\">");
+        assertAbsentInLegacyXMLFile(xmlReportFile, "<aborted");
+        assertAbsentInLegacyXMLFile(xmlReportFile, " aborted=");
+    }
+
     private void assertPresentInLegacyXMLFile(final String fileName,
                                               final String expectedContent) throws IOException {
         assertInLegacyXMLFile(fileName, expectedContent, true);

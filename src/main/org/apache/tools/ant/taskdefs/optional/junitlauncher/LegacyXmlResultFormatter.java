@@ -63,7 +63,6 @@ class LegacyXmlResultFormatter extends AbstractJUnitResultFormatter implements T
     private final AtomicLong numTestsRun = new AtomicLong(0);
     private final AtomicLong numTestsFailed = new AtomicLong(0);
     private final AtomicLong numTestsSkipped = new AtomicLong(0);
-    private final AtomicLong numTestsAborted = new AtomicLong(0);
     private boolean useLegacyReportingName = true;
 
 
@@ -121,7 +120,9 @@ class LegacyXmlResultFormatter extends AbstractJUnitResultFormatter implements T
                 break;
             }
             case ABORTED: {
-                this.numTestsAborted.incrementAndGet();
+                // legacy-xml reporter reports aborted tests as skipped, to be compatible with
+                // the XML structure known to junitreport
+                this.numTestsSkipped.incrementAndGet();
                 this.aborted.put(testIdentifier, testExecutionResult.getThrowable());
                 break;
             }
@@ -168,7 +169,6 @@ class LegacyXmlResultFormatter extends AbstractJUnitResultFormatter implements T
         private static final String ELEM_TESTCASE = "testcase";
         private static final String ELEM_SKIPPED = "skipped";
         private static final String ELEM_FAILURE = "failure";
-        private static final String ELEM_ABORTED = "aborted";
         private static final String ELEM_SYSTEM_OUT = "system-out";
         private static final String ELEM_SYSTEM_ERR = "system-err";
 
@@ -178,7 +178,6 @@ class LegacyXmlResultFormatter extends AbstractJUnitResultFormatter implements T
         private static final String ATTR_VALUE = "value";
         private static final String ATTR_TIME = "time";
         private static final String ATTR_TIMESTAMP = "timestamp";
-        private static final String ATTR_NUM_ABORTED = "aborted";
         private static final String ATTR_NUM_FAILURES = "failures";
         private static final String ATTR_NUM_TESTS = "tests";
         private static final String ATTR_NUM_SKIPPED = "skipped";
@@ -209,7 +208,6 @@ class LegacyXmlResultFormatter extends AbstractJUnitResultFormatter implements T
             writeAttribute(writer, ATTR_NUM_TESTS, String.valueOf(numTestsRun.longValue()));
             writeAttribute(writer, ATTR_NUM_FAILURES, String.valueOf(numTestsFailed.longValue()));
             writeAttribute(writer, ATTR_NUM_SKIPPED, String.valueOf(numTestsSkipped.longValue()));
-            writeAttribute(writer, ATTR_NUM_ABORTED, String.valueOf(numTestsAborted.longValue()));
 
             // write the properties
             writeProperties(writer);
@@ -281,10 +279,10 @@ class LegacyXmlResultFormatter extends AbstractJUnitResultFormatter implements T
                 writeAttribute(writer, ATTR_TIME, String.valueOf((stats.endedAt - stats.startedAt) / ONE_SECOND));
                 // skipped element if the test was skipped
                 writeSkipped(writer, testId);
+                // skipped element, including the cause, if the test was aborted
+                writeAborted(writer, testId);
                 // failed element if the test failed
                 writeFailed(writer, testId);
-                // aborted element if the test was aborted
-                writeAborted(writer, testId);
 
                 writer.writeEndElement();
             }
@@ -325,7 +323,7 @@ class LegacyXmlResultFormatter extends AbstractJUnitResultFormatter implements T
             if (!aborted.containsKey(testIdentifier)) {
                 return;
             }
-            writer.writeStartElement(ELEM_ABORTED);
+            writer.writeStartElement(ELEM_SKIPPED);
             final Optional<Throwable> cause = aborted.get(testIdentifier);
             if (cause.isPresent()) {
                 final Throwable t = cause.get();

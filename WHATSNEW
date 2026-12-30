@@ -1,6 +1,14 @@
 Changes from Ant 1.10.18 TO Ant 1.10.19
 =======================================
 
+Changes that could break older environments:
+-------------------------------------------
+
+ * <junitlauncher>'s legacy-xml listener now reports aborted tests as
+   skipped. The "aborted" attribute and element, which consumers like
+   <junitreport> didn't know about, are no longer written.
+   Bugzilla Report 69685
+
 Other changes:
 --------------
 

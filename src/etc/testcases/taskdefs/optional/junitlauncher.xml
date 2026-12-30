@@ -502,5 +502,17 @@
             </test>
         </junitlauncher>
     </target>
+
+    <target name="test-aborted-tests-legacy-xml" depends="init">
+        <junitlauncher>
+            <classpath refid="test.classpath"/>
+            <!-- the parameterized tests of this class are aborted by a failed assumption, since
+                 the "junitlauncher.test.run-jupiter-parameterized-tests" system property isn't set -->
+            <test name="org.example.junitlauncher.jupiter.JupiterSampleTest"
+                  outputdir="${output.dir}">
+                <listener type="legacy-xml" resultFile="JupiterSampleTest-AbortedTests.xml"/>
+            </test>
+        </junitlauncher>
+    </target>
 </project>
 
