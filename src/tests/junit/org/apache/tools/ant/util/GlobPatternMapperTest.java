@@ -50,6 +50,23 @@ public class GlobPatternMapperTest {
     }
 
     @Test
+    public void testReconfigureFromStarToExactPattern() {
+        m.setFrom("*.foo");
+        m.setTo("*.bar");
+        assertEquals("x.bar", m.mapFileName("x.foo")[0]);
+
+        // Reconfiguring with patterns without a star must not keep
+        // treating the patterns as if they still contained one.
+        m.setFrom("foobar");
+        m.setTo("baz");
+        assertEquals("baz", m.mapFileName("foobar")[0]);
+        assertNull("Shouldn't match foobarista", m.mapFileName("foobarista"));
+
+        m.setFrom("*.foo");
+        assertEquals("baz", m.mapFileName("x.foo")[0]);
+    }
+
+    @Test
     public void testPostfixOnly() {
         m.setFrom("*foo");
         m.setTo("*plonk");

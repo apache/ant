@@ -114,13 +114,13 @@ public class GlobPatternMapper implements FileNameMapper {
             throw new BuildException("this mapper requires a 'from' attribute");
         }
         int index = from.lastIndexOf('*');
+        fromContainsStar = index >= 0;
         if (index < 0) {
             fromPrefix = from;
             fromPostfix = "";
         } else {
             fromPrefix = from.substring(0, index);
             fromPostfix = from.substring(index + 1);
-            fromContainsStar = true;
         }
         prefixLength = fromPrefix.length();
         postfixLength = fromPostfix.length();
@@ -136,13 +136,13 @@ public class GlobPatternMapper implements FileNameMapper {
             throw new BuildException("this mapper requires a 'to' attribute");
         }
         int index = to.lastIndexOf('*');
+        toContainsStar = index >= 0;
         if (index < 0) {
             toPrefix = to;
             toPostfix = "";
         } else {
             toPrefix = to.substring(0, index);
             toPostfix = to.substring(index + 1);
-            toContainsStar = true;
         }
     }
 
