@@ -49,6 +49,11 @@ assumptions about security into account.
    of tasks while verifying checksums, hashes, or signatures of input
    files.
 
+6. **We trust the file system already in place.** Ant will trust the
+   file system already in place. Hard links are regular files and 
+   directories, the presence of other links (hard or soft) towards
+   content written by ant is not taken into consideration.
+
 ## What we treat as a security vulnerability
 
 * **Compromise in multi-user environments.** Bugs that allow another
