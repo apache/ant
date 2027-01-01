@@ -250,6 +250,15 @@ JSCh earlier than 0.1.28.</p>
     <td>Contains symbols to destinguish placeholder are needed to replace with sensitive data. <em>since Ant 1.10.16</em></td>
     <td>No, defaults to <q>:</q></td>
   </tr>
+  <tr>
+    <td>enableSshRsaKeys</td>
+    <td>The combination of RSA keys and SHA1 hashes used by old
+      OpenSSH servers - what OpenSSH calls "ssh-rsa" - has been
+      disabled by default. You can enable this by setting this
+      attribute to <q>true</q> if you really need the combination.
+      <em>since Ant 1.10.19</em></td>
+    <td>No, defaults to <q>false</q></td>
+  </tr>
 </table>
 
 <h3>Parameters specified as nested elements</h3>

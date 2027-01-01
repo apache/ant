@@ -43,6 +43,9 @@ public abstract class SSHBase extends Task implements LogListener {
 
     /** Default listen port for SSH daemon */
     private static final int SSH_PORT = 22;
+    private static final String SERVER_HOST_KEY = "server_host_key";
+    private static final String PUBKEY_ACCEPTED_ALGORITHMS = "PubkeyAcceptedAlgorithms";
+    private static final String SSH_RSA = "ssh-rsa";
 
     private String host;
     private String knownHosts;
@@ -53,6 +56,7 @@ public abstract class SSHBase extends Task implements LogListener {
     private String sshConfig;
     private int serverAliveCountMax = 3;
     private int serverAliveIntervalSeconds = 0;
+    private boolean enableSshRsaKeys = false;
     private final Map<String, String> additionalConfig = new HashMap<>();
 
     /**
@@ -256,6 +260,20 @@ public abstract class SSHBase extends Task implements LogListener {
     }
 
     /**
+     * Enables or disables usage of RSA signatures using SHA1 hashes,
+     * which OpenSSH calls "ssh-rsa" as algorithm.
+     *
+     * <p>The default is to disable "ssh-rsa".</p>
+     *
+     * @param enable whether to enable RSA/SHA1 keys
+     * @see "https://github.com/mwiede/jsch#why-do-ssh-rsa-type-keys-not-work-with-this-jsch-fork-and-my-server"
+     * @since 1.10.19
+     */
+    public void setEnableSshRsaKeys(boolean enable) {
+        enableSshRsaKeys = enable;
+    }
+
+    /**
      * Initialize the task.
      * This initializes the known hosts and sets the default port.
      * @throws BuildException on error
@@ -338,6 +356,21 @@ public abstract class SSHBase extends Task implements LogListener {
         if (getServerAliveIntervalSeconds() > 0) {
             session.setServerAliveCountMax(getServerAliveCountMax());
             session.setServerAliveInterval(getServerAliveIntervalSeconds() * 1000);
+        }
+
+        if (enableSshRsaKeys) {
+            String serverHostKeyConfig = session.getConfig(SERVER_HOST_KEY);
+            if (serverHostKeyConfig == null || "".equals(serverHostKeyConfig)) {
+                session.setConfig(SERVER_HOST_KEY, SSH_RSA);
+            } else {
+                session.setConfig(SERVER_HOST_KEY, serverHostKeyConfig + "," + SSH_RSA);
+            }
+            String pubkeyAcceptedAlgorithmConfig = session.getConfig(PUBKEY_ACCEPTED_ALGORITHMS);
+            if (pubkeyAcceptedAlgorithmConfig == null || "".equals(pubkeyAcceptedAlgorithmConfig)) {
+                session.setConfig(PUBKEY_ACCEPTED_ALGORITHMS, SSH_RSA);
+            } else {
+                session.setConfig(PUBKEY_ACCEPTED_ALGORITHMS, pubkeyAcceptedAlgorithmConfig + "," + SSH_RSA);
+            }
         }
 
         additionalConfig.forEach((k,v) -> {
